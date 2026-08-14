@@ -2,7 +2,7 @@ import type {} from '@deepseek-ai/dsh-api-gateway/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 import remoteContribution from 'dsh-oauth-newapi/remote'
-import { NewApiAccountConfiguration, NewApiProviderManagement, type NewApiClientApi } from './NewApiSettings.js'
+import { NewApiAccountConfiguration, NewApiProviderActions, NewApiProviderManagement, type NewApiClientApi } from './NewApiSettings.js'
 import { en, zh, type LocaleKey } from './locales.js'
 
 declare module '@deepseek-ai/dsh-client-ui-slots' {
@@ -30,12 +30,15 @@ export async function apply(ctx: ClientContext): Promise<() => Promise<void>> {
       saveModels: async (instanceId, models) => (unwrap(await scope.remote.newapiOAuth.saveModels(instanceId, models))).snapshot,
     }
     const disposeProviders = scope.slots.register({
-	  name: 'settings.oauth.provider-management', id: 'newapi-instances', order: 10, locale: 'settings.oauth.newapi',
-	}, () => NewApiProviderManagement({ api, t }))
-	const disposeAccounts = scope.slots.register({
-	  name: 'settings.oauth.account-configuration', id: 'newapi-account', order: 10, locale: 'settings.oauth.newapi',
-	}, owner => owner.provider.id.startsWith('newapi.') ? NewApiAccountConfiguration({ ...owner, api, t }) : null)
-    return () => { disposeAccounts(); disposeProviders() }
+      name: 'settings.oauth.provider-management', id: 'newapi-instances', order: 10, locale: 'settings.oauth.newapi',
+    }, () => NewApiProviderManagement({ api, t }))
+    const disposeActions = scope.slots.register({
+      name: 'settings.oauth.provider-actions', id: 'newapi-remove', order: 10, locale: 'settings.oauth.newapi',
+    }, owner => owner.provider.id.startsWith('newapi.') ? NewApiProviderActions({ ...owner, api, t }) : null)
+    const disposeAccounts = scope.slots.register({
+      name: 'settings.oauth.account-configuration', id: 'newapi-account', order: 10, locale: 'settings.oauth.newapi',
+    }, owner => owner.provider.id.startsWith('newapi.') ? NewApiAccountConfiguration({ ...owner, api, t }) : null)
+    return () => { disposeAccounts(); disposeActions(); disposeProviders() }
   })
   return async () => { await feature.dispose(); disposeLocale(); await disposeRemote() }
 }
@@ -45,4 +48,4 @@ function unwrap<T>(result: { ok: true; value: T } | { ok: false; error: { code: 
   throw new Error(`${result.error.code}: ${result.error.message}`)
 }
 
-export { NewApiAccountConfiguration, NewApiProviderManagement } from './NewApiSettings.js'
+export { NewApiAccountConfiguration, NewApiProviderActions, NewApiProviderManagement } from './NewApiSettings.js'

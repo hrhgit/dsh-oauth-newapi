@@ -1,0 +1,4 @@
+- insert:
+    - id: llm-newapi-oauth
+      name: dsh-oauth-newapi
+

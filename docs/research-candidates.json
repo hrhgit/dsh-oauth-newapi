@@ -1,0 +1,20 @@
+{
+  "candidates": [
+    {
+      "name": "panva/openid-client", "stars": 2390, "last_commit_days": 3, "license": "MIT",
+      "release_recency": 3, "docs_score": 10, "quality_signals": 10, "fit_score": 10,
+      "archived": false, "source_url": "https://github.com/panva/openid-client"
+    },
+    {
+      "name": "panva/oauth4webapi", "stars": 769, "last_commit_days": 3, "license": "MIT",
+      "release_recency": 3, "docs_score": 9, "quality_signals": 10, "fit_score": 8,
+      "archived": false, "source_url": "https://github.com/panva/oauth4webapi"
+    },
+    {
+      "name": "badgateway/oauth2-client", "stars": 337, "last_commit_days": 176, "license": "MIT",
+      "release_recency": 339, "docs_score": 8, "quality_signals": 8, "fit_score": 7,
+      "archived": false, "source_url": "https://github.com/badgateway/oauth2-client"
+    }
+  ]
+}
+

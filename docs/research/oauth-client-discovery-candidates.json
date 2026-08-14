@@ -1,0 +1,43 @@
+{
+  "candidates": [
+    {
+      "name": "OIDC discovery 扩展公布默认客户端",
+      "source_type": "commercial",
+      "source_url": "https://openid.net/specs/openid-connect-discovery-1_0.html",
+      "terms_url": "https://www.rfc-editor.org/rfc/rfc8414.html",
+      "adoption_score": 10,
+      "maintenance_days": 0,
+      "license": "standards",
+      "release_recency": 30,
+      "docs_score": 10,
+      "quality_signals": 9,
+      "fit_score": 10
+    },
+    {
+      "name": "RFC 7591 动态客户端注册",
+      "source_type": "commercial",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc7591.html",
+      "terms_url": "https://www.rfc-editor.org/rfc/rfc7591.html",
+      "adoption_score": 8,
+      "maintenance_days": 0,
+      "license": "standards",
+      "release_recency": 365,
+      "docs_score": 9,
+      "quality_signals": 8,
+      "fit_score": 5
+    },
+    {
+      "name": "仅保留手工 Client ID 配置",
+      "source_type": "commercial",
+      "source_url": "https://www.rfc-editor.org/rfc/rfc6749.html",
+      "terms_url": "https://www.rfc-editor.org/rfc/rfc6749.html",
+      "adoption_score": 10,
+      "maintenance_days": 0,
+      "license": "standards",
+      "release_recency": 365,
+      "docs_score": 8,
+      "quality_signals": 7,
+      "fit_score": 3
+    }
+  ]
+}

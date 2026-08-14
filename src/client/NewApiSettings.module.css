@@ -1,0 +1,27 @@
+.panel,.configuration{display:grid;gap:12px;padding:14px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:8px;background:color-mix(in srgb,currentColor 3%,transparent)}
+.panel header,.modelHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.panel h4,.modelHeader strong{margin:0;font-size:14px}
+.instanceList,.models{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.instanceList li,.models li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:6px}
+.instanceList li div,.models label span,.modelHeader>div{display:grid;gap:2px;min-width:0}
+.instanceList span,.instanceList small,.models small,.modelHeader small,.note{font-size:12px;opacity:.68;overflow-wrap:anywhere}
+.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.formGrid label,.step label{display:grid;gap:5px;font-size:12px}
+.formGrid input,.step select,.modelTools input,.modelTools select{min-width:0;height:34px;padding:0 9px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:6px;background:transparent;color:inherit}
+.formGrid .primary{align-self:end}
+.advanced{grid-column:1/-1}
+.advanced summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px}
+.advancedGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.primary,.step button,.iconButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:6px;background:color-mix(in srgb,#1677ff 16%,transparent);color:inherit;cursor:pointer}
+.iconButton{width:32px;padding:0;background:transparent}
+.primary:disabled,.step button:disabled,.iconButton:disabled{cursor:not-allowed;opacity:.45}
+.step{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.modelHeader{padding-top:4px}
+.actions,.modelTools{display:flex;align-items:center;gap:8px}
+.modelTools input{flex:1}
+.models li label{display:flex;align-items:center;gap:9px;min-width:0}
+.models li>span{font-size:11px;opacity:.65}
+.error,.warning{margin:0;padding:8px 10px;border-radius:6px;font-size:12px}
+.error{background:color-mix(in srgb,#d4380d 12%,transparent);color:#b42318}
+.warning{background:color-mix(in srgb,#d48806 14%,transparent);color:#9a6700}
+@media(max-width:720px){.formGrid,.advancedGrid{grid-template-columns:1fr}.step{grid-template-columns:1fr}.modelHeader,.modelTools{align-items:stretch;flex-direction:column}.actions{align-self:flex-end}}

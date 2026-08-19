@@ -1,6 +1,10 @@
 {
   "name": "dsh-oauth-newapi",
-  "version": "0.1.3",
+  "version": "0.2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hrhgit/dsh-oauth-newapi.git"
+  },
   "description": "New API OAuth provider, account configuration, model discovery, and model adapter for DeepSeek Harness",
   "keywords": ["deepseek-harness", "dsh-plugin", "new-api", "oauth", "oidc", "model-provider"],
   "license": "MIT",
@@ -49,7 +53,7 @@
     "typecheck": "pnpm run contracts && tsc -p tsconfig.client.json --noEmit",
     "build": "pnpm run clean && tsc -p tsconfig.host.json && tsdown --config tsdown.host.config.ts && tsc -p tsconfig.client.json && tsdown --config tsdown.client.config.ts",
     "test": "pnpm run contracts && vitest run",
-    "pack:check": "pnpm pack --pack-destination dist && node scripts/verify-package.mjs dist/dsh-oauth-newapi-0.1.3.tgz",
+    "pack:check": "pnpm pack --pack-destination dist && node scripts/verify-package.mjs dist/dsh-oauth-newapi-0.2.0.tgz",
     "prepare": "pnpm run build"
   },
   "dependencies": {
@@ -70,8 +74,8 @@
     "@deepseek-ai/dsh-llm": "^0.1.0-rc.6",
     "@deepseek-ai/dsh-llm-pi-ai": "^0.1.0-rc.6",
     "@deepseek-ai/dsh-typert-protocol": "^0.1.0-rc.6",
-    "dsh-oauth": "^0.1.0"
-    ,"react": ">=18.2.0 <20.0.0"
+    "dsh-oauth": "^0.2.0",
+    "react": ">=18.2.0 <20.0.0"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.1",

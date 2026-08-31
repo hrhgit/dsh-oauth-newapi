@@ -1,10 +1,12 @@
 .panel,.configuration{display:grid;gap:12px;padding:14px;border:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:8px;background:color-mix(in srgb,currentColor 3%,transparent)}
 .panel header,.modelHeader{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .panel h4,.modelHeader strong{margin:0;font-size:14px}
+.panel header p{margin:3px 0 0}
 .instanceList,.models{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .instanceList li,.models li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid color-mix(in srgb,currentColor 12%,transparent);border-radius:6px}
 .instanceList li div,.models label span,.modelHeader>div{display:grid;gap:2px;min-width:0}
 .instanceList span,.instanceList small,.models small,.modelHeader small,.note{font-size:12px;opacity:.68;overflow-wrap:anywhere}
+.instanceList .instanceActions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .formGrid label,.step label{display:grid;gap:5px;font-size:12px}
 .formGrid input,.step select,.modelTools input,.modelTools select{min-width:0;height:34px;padding:0 9px;border:1px solid color-mix(in srgb,currentColor 20%,transparent);border-radius:6px;background:transparent;color:inherit}
@@ -12,9 +14,10 @@
 .advanced{grid-column:1/-1}
 .advanced summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-size:12px}
 .advancedGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.primary,.step button,.iconButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:6px;background:color-mix(in srgb,#1677ff 16%,transparent);color:inherit;cursor:pointer}
+.primary,.step button,.iconButton,.textButton{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:0 10px;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:6px;background:color-mix(in srgb,#1677ff 16%,transparent);color:inherit;cursor:pointer}
 .iconButton{width:32px;padding:0;background:transparent}
-.primary:disabled,.step button:disabled,.iconButton:disabled{cursor:not-allowed;opacity:.45}
+.textButton{background:transparent;text-decoration:none;white-space:nowrap}
+.primary:disabled,.step button:disabled,.iconButton:disabled,.textButton:disabled{cursor:not-allowed;opacity:.45}
 .step{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
 .modelHeader{padding-top:4px}
 .actions,.modelTools{display:flex;align-items:center;gap:8px}

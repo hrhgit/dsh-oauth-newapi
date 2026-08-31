@@ -10,6 +10,7 @@ const externals = [
   '@deepseek-ai/dsh-client-locale/client',
   '@deepseek-ai/dsh-client-runtime/client',
   '@deepseek-ai/dsh-client-ui-slots',
+  '@deepseek-ai/dsh-client-ui-settings-models/client',
   'react',
   'react/jsx-runtime',
 ]

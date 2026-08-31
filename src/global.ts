@@ -1,10 +1,11 @@
 import type { NewApiService } from './service.js'
-import type { OAuthService } from 'dsh-oauth'
+import type { AuthorizationService } from '@deepseek-ai/dsh-authorization'
+import type { CredentialProvider } from '@deepseek-ai/dsh-credentials'
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
-    oauth: OAuthService
+    authorization: AuthorizationService
+    credentials: CredentialProvider
     newapiOAuth: NewApiService
   }
 }
-

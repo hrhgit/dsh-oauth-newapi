@@ -4,12 +4,11 @@ import type { AdapterRegistrationHandle } from '@deepseek-ai/dsh-llm'
 import type { ResolvedPiAiProviderProfile } from '@deepseek-ai/dsh-llm-pi-ai'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
-import type { OAuthAccountChanged } from 'dsh-oauth/types'
 import { buildNewApiProfile, createNewApiAdapter } from './adapter.js'
-import { DEFAULT_AUTHORIZATION_TIMEOUT_MS, providerIdFor } from './constants.js'
+import { DEFAULT_AUTHORIZATION_TIMEOUT_MS } from './constants.js'
 import { discoverNewApi, resolveNewApiOAuthClient } from './discovery.js'
 import { NewApiResourceClient } from './newapi-client.js'
-import { createNewApiOAuthDriver } from './oauth-driver.js'
+import { createNewApiAuthorizationFlow, credentialKeyForNewApi, type NewApiOAuthGrant } from './oauth-driver.js'
 import { NewApiStateStore } from './store.js'
 import type {
   NewApiCommandResult,
@@ -31,14 +30,13 @@ export interface NewApiServiceConfig {
 }
 
 export class NewApiService extends TypertRemoteService {
-  static inject = ['oauth', 'llm']
+  static inject = ['authorization', 'credentials', 'llm']
   static Config: unknown
 
   private readonly store: NewApiStateStore
   private readonly authorizationTimeoutMs: number
-  private readonly drivers = new Map<string, () => void>()
+  private readonly flows = new Map<string, () => void>()
   private profiles: ReadonlyMap<string, ResolvedPiAiProviderProfile> = new Map()
-  private accountIds: ReadonlyMap<string, string> = new Map()
   private readonly adapter
   private registration: AdapterRegistrationHandle | undefined
   private readonly ready: Promise<void>
@@ -48,13 +46,13 @@ export class NewApiService extends TypertRemoteService {
     const home = resolveDshHome(config.dshHome)
     this.store = new NewApiStateStore(resolve(config.statePath ?? `${home}/oauth/newapi.json`), [])
     this.authorizationTimeoutMs = config.authorizationTimeoutMs ?? DEFAULT_AUTHORIZATION_TIMEOUT_MS
-    this.adapter = createNewApiAdapter(ctx, () => this.profiles, () => this.accountIds)
+    this.adapter = createNewApiAdapter(ctx, () => this.profiles)
     this.ready = this.initialize(config.instances ?? [])
-    ctx.on('oauth/account-changed', change => this.onAccountChanged(change))
+    ctx.on('authorization/settled', (key, settlement) => { void this.onAuthorizationSettled(key, settlement) })
     ctx.effect(() => async () => {
-      for (const dispose of this.drivers.values()) dispose()
-      this.drivers.clear()
-    }, 'dsh-oauth-newapi: provider drivers')
+      for (const dispose of this.flows.values()) dispose()
+      this.flows.clear()
+    }, 'dsh-oauth-newapi: authorization flows')
   }
 
   @Remote('snapshot')
@@ -84,6 +82,36 @@ export class NewApiService extends TypertRemoteService {
     const changed = await this.store.removeUserInstance(instanceId)
     await this.reconcile()
     return { changed, snapshot: await this.store.snapshot() }
+  }
+
+  @Remote('startLogin')
+  async startLogin(instanceId: string): Promise<{ readonly url: string; readonly snapshot: NewApiSnapshot }> {
+    const instance = await this.requireInstance(instanceId)
+    const key = credentialKeyForNewApi(instanceId)
+    let publishUrl: (url: string) => void = () => undefined
+    let fail: (error: unknown) => void = () => undefined
+    const announced = new Promise<string>((resolve, reject) => { publishUrl = resolve; fail = reject })
+    void this.ctx.authorization.begin({
+      key,
+      interaction: {
+        notify: notice => {
+          if (notice.url === undefined) return
+          publishUrl(notice.url)
+        },
+        prompt: async () => { throw new Error('New API OAuth does not request an interactive code') },
+      },
+    }).then(
+      async () => { await this.reconcileRoutes() },
+      error => { fail(error) },
+    )
+    void instance
+    return { url: await announced, snapshot: await this.store.snapshot() }
+  }
+
+  @Remote('cancelLogin')
+  async cancelLogin(instanceId: string): Promise<NewApiSnapshot> {
+    this.ctx.authorization.cancel(credentialKeyForNewApi(instanceId))
+    return await this.store.snapshot()
   }
 
   @Remote('selectAccount')
@@ -147,16 +175,13 @@ export class NewApiService extends TypertRemoteService {
     return { changed, snapshot: await this.store.snapshot() }
   }
 
-  private async onAccountChanged(change: OAuthAccountChanged): Promise<void> {
-    const snapshot = await this.store.snapshot()
-    const instance = snapshot.instances.find(item => item.providerId === change.providerId)
-    if (instance === undefined) return
-    const configured = snapshot.accounts.find(account => account.instanceId === instance.id)
-    if (change.operation === 'authorized') {
-      await this.store.configureAccount(instance.id, change.accountId)
-    } else if (change.operation === 'removed' && configured?.accountId === change.accountId) {
-      await this.store.configureAccount(instance.id, null)
-    }
+  private async onAuthorizationSettled(key: string, settlement: string): Promise<void> {
+    if (settlement !== 'authorized' || !key.startsWith('dsh-oauth-newapi/')) return
+    const instanceId = key.slice('dsh-oauth-newapi/'.length)
+    const record = await this.ctx.credentials.readRecord(credentialKeyForNewApi(instanceId))
+    const grant = record?.kind === 'grant' ? record.payload as Partial<NewApiOAuthGrant> : undefined
+    if (grant?.accountId === undefined) return
+    await this.store.configureAccount(instanceId, grant.accountId)
     await this.reconcileRoutes()
   }
 
@@ -180,14 +205,14 @@ export class NewApiService extends TypertRemoteService {
     const snapshot = await this.store.snapshot()
     const live = new Set(snapshot.instances.filter(instance => instance.enabled).map(instance => instance.providerId))
     for (const instance of snapshot.instances) {
-      if (!instance.enabled || this.drivers.has(instance.providerId)) continue
-      const driver = createNewApiOAuthDriver({ instance, authorizationTimeoutMs: this.authorizationTimeoutMs })
-      this.drivers.set(instance.providerId, this.ctx.oauth.registerProvider(driver))
+      if (!instance.enabled || this.flows.has(instance.providerId)) continue
+      const flow = createNewApiAuthorizationFlow(this.ctx, { instance, authorizationTimeoutMs: this.authorizationTimeoutMs })
+      this.flows.set(instance.providerId, this.ctx.authorization.registerFlow(flow))
     }
-    for (const [providerId, dispose] of this.drivers) {
+    for (const [providerId, dispose] of this.flows) {
       if (live.has(providerId)) continue
       dispose()
-      this.drivers.delete(providerId)
+      this.flows.delete(providerId)
     }
     await this.reconcileRoutes()
   }
@@ -195,17 +220,14 @@ export class NewApiService extends TypertRemoteService {
   private async reconcileRoutes(): Promise<void> {
     const snapshot = await this.store.snapshot()
     const nextProfiles = new Map<string, ResolvedPiAiProviderProfile>()
-    const nextAccounts = new Map<string, string>()
     for (const account of snapshot.accounts) {
       if (account.accountId === null || account.tokenId === null || account.selectedModels.length === 0) continue
       const instance = snapshot.instances.find(item => item.id === account.instanceId && item.enabled)
       if (instance === undefined) continue
       const endpoints = (await discoverNewApi(instance.issuer, AbortSignal.timeout(30_000))).endpoints
       nextProfiles.set(instance.providerId, buildNewApiProfile({ instance, account, endpoints }))
-      nextAccounts.set(instance.providerId, account.accountId)
     }
     this.profiles = nextProfiles
-    this.accountIds = nextAccounts
     const routes = [...nextProfiles.keys()]
     if (this.registration === undefined) {
       if (routes.length > 0) this.registration = this.ctx.llm.registerAdapter(routes, this.adapter)
@@ -246,7 +268,10 @@ export class NewApiService extends TypertRemoteService {
     const instance = await this.requireInstance(instanceId)
     const account = await this.requireAccountConfiguration(instanceId)
     if (account.accountId === null) throw new Error(`New API instance ${instanceId} has no active OAuth account`)
-    const accessToken = await this.ctx.oauth.getAccessToken(providerIdFor(instanceId), { accountId: account.accountId })
+    const record = await this.ctx.credentials.readRecord(credentialKeyForNewApi(instanceId))
+    const grant = record?.kind === 'grant' ? record.payload as Partial<NewApiOAuthGrant> : undefined
+    if (grant?.accessToken === undefined) throw new Error(`New API instance ${instanceId} has no OAuth credential`)
+    const accessToken = grant.accessToken
     const endpoints = (await discoverNewApi(instance.issuer, AbortSignal.timeout(30_000))).endpoints
     return new NewApiResourceClient(endpoints, accessToken, AbortSignal.timeout(60_000))
   }

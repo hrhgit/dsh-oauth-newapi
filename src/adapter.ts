@@ -6,6 +6,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import { resolveRetryPolicy } from '@deepseek-ai/dsh-llm'
 import { PiAiAdapter } from '@deepseek-ai/dsh-llm-pi-ai'
 import type { ResolvedPiAiProviderProfile } from '@deepseek-ai/dsh-llm-pi-ai'
+import { credentialKeyForNewApi, type NewApiOAuthGrant } from './oauth-driver.js'
 import type {} from './global.js'
 import {
   DEFAULT_CONTEXT_WINDOW,
@@ -24,14 +25,15 @@ export interface NewApiAdapterRoute {
 export function createNewApiAdapter(
   ctx: Context,
   profiles: () => ReadonlyMap<string, ResolvedPiAiProviderProfile>,
-  accountIds: () => ReadonlyMap<string, string>,
 ): PiAiAdapter {
   return new PiAiAdapter({
     profiles,
     resolveApiKey: async provider => {
-      const accountId = accountIds().get(provider)
-      if (accountId === undefined) throw new Error(`New API route ${provider} has no active OAuth account`)
-      return await ctx.oauth.getAccessToken(provider, { accountId })
+      const instanceId = provider.replace(/^newapi\./u, '')
+      const record = await ctx.credentials.readRecord(credentialKeyForNewApi(instanceId))
+      const grant = record?.kind === 'grant' ? record.payload as Partial<NewApiOAuthGrant> : undefined
+      if (grant?.accessToken === undefined) throw new Error(`New API route ${provider} has no OAuth credential`)
+      return grant.accessToken
     },
     resolveAttachments: () => ctx.get('attachments'),
   })
@@ -88,7 +90,7 @@ function providerFor(
         name: `${route.instance.displayName} OAuth`,
         resolve: ({ credential }) => Promise.resolve({
           auth: credential?.key === undefined ? {} : { apiKey: credential.key },
-          source: 'dsh-oauth',
+          source: 'dsh-oauth-newapi',
         }),
       },
     },
@@ -96,4 +98,3 @@ function providerFor(
     api: protocol === 'openai-responses' ? openAIResponsesApi() : openAICompletionsApi(),
   })
 }
-

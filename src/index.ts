@@ -5,7 +5,7 @@ export type * from './types.js'
 export { buildNewApiProfile, createNewApiAdapter } from './adapter.js'
 export { discoverNewApi } from './discovery.js'
 export { NewApiResourceClient } from './newapi-client.js'
-export { createNewApiOAuthDriver } from './oauth-driver.js'
+export { createNewApiAuthorizationFlow, credentialKeyForNewApi } from './oauth-driver.js'
 export { NewApiService } from './service.js'
 export { NewApiStateStore } from './store.js'
 export {

@@ -47,6 +47,7 @@ const groups = z.object({ groups: z.array(group).readonly(), snapshot }).readonl
 const tokens = z.object({ tokens: z.array(token).readonly(), snapshot }).readonly()
 const managedToken = z.object({ token, snapshot }).readonly()
 const discovered = z.object({ models: z.array(model).readonly(), automatic: z.boolean(), snapshot }).readonly()
+const login = z.object({ url: z.string().url(), snapshot }).readonly()
 
 const strict = (typeSymbol: string, schema: z.ZodType) => ({ mode: 'strict' as const, typeSymbol, schema })
 const parameter = (name: string, schema: z.ZodType) => ({
@@ -62,6 +63,8 @@ const descriptors = [
   descriptor('snapshot', [], snapshot, 'NewApiSnapshot'),
   descriptor('addInstance', [parameter('input', instanceInput)], command, 'NewApiCommandResult'),
   descriptor('removeInstance', [parameter('instanceId', z.string())], command, 'NewApiCommandResult'),
+  descriptor('startLogin', [parameter('instanceId', z.string())], login, 'NewApiLoginResult'),
+  descriptor('cancelLogin', [parameter('instanceId', z.string())], snapshot, 'NewApiSnapshot'),
   descriptor('selectAccount', [parameter('instanceId', z.string()), parameter('accountId', z.string().nullable())], command, 'NewApiCommandResult'),
   descriptor('listGroups', [parameter('instanceId', z.string())], groups, 'NewApiGroupsResult'),
   descriptor('selectGroup', [parameter('instanceId', z.string()), parameter('groupId', z.string()), parameter('groupName', z.string())], command, 'NewApiCommandResult'),
@@ -83,6 +86,8 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
     'newapiOAuth/snapshot': () => Promise<RemoteResult<NewApiSnapshot>>
     'newapiOAuth/addInstance': (input: NewApiInstanceInput) => Promise<RemoteResult<NewApiCommandResult>>
     'newapiOAuth/removeInstance': (instanceId: string) => Promise<RemoteResult<NewApiCommandResult>>
+    'newapiOAuth/startLogin': (instanceId: string) => Promise<RemoteResult<{ readonly url: string; readonly snapshot: NewApiSnapshot }>>
+    'newapiOAuth/cancelLogin': (instanceId: string) => Promise<RemoteResult<NewApiSnapshot>>
     'newapiOAuth/selectAccount': (instanceId: string, accountId: string | null) => Promise<RemoteResult<NewApiCommandResult>>
     'newapiOAuth/listGroups': (instanceId: string) => Promise<RemoteResult<NewApiGroupsResult>>
     'newapiOAuth/selectGroup': (instanceId: string, groupId: string, groupName: string) => Promise<RemoteResult<NewApiCommandResult>>
@@ -97,6 +102,8 @@ declare module '@deepseek-ai/dsh-typert-protocol' {
       snapshot: () => Promise<RemoteResult<NewApiSnapshot>>
       addInstance: (input: NewApiInstanceInput) => Promise<RemoteResult<NewApiCommandResult>>
       removeInstance: (instanceId: string) => Promise<RemoteResult<NewApiCommandResult>>
+      startLogin: (instanceId: string) => Promise<RemoteResult<{ readonly url: string; readonly snapshot: NewApiSnapshot }>>
+      cancelLogin: (instanceId: string) => Promise<RemoteResult<NewApiSnapshot>>
       selectAccount: (instanceId: string, accountId: string | null) => Promise<RemoteResult<NewApiCommandResult>>
       listGroups: (instanceId: string) => Promise<RemoteResult<NewApiGroupsResult>>
       selectGroup: (instanceId: string, groupId: string, groupName: string) => Promise<RemoteResult<NewApiCommandResult>>

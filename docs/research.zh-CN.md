@@ -28,5 +28,5 @@
 ## 下一步执行
 
 1. 以集中 discovery 扩展类型实现 New API API 客户端。
-2. 通过 `dsh-oauth` 保存 OAuth 凭据，本插件只保存非机密实例和账号配置。
+2. 通过宿主的 `authorization` 与 `credentials` 服务保存 OAuth 凭据，本插件只保存非机密实例和账号配置。
 3. 用协议测试服务器验证 PKCE、刷新、撤销和资源请求头。
